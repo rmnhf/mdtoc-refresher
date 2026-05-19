@@ -1,4 +1,4 @@
-'''Parse Markdown headings and render them as a nested bullet list.'''
+'''Build and splice a Markdown table of contents between marker comments.'''
 
 import re
 from dataclasses import dataclass
@@ -63,3 +63,25 @@ def render_toc(headings):
         indent = '  ' * (heading.level - base)
         lines.append(f'{indent}- [{heading.text}](#{anchor})')
     return '\n'.join(lines)
+
+
+def find_markers(text):
+    '''Return the (start, end) offsets of the marker pair, or None.'''
+    start = text.find(START_MARKER)
+    end = text.find(END_MARKER)
+    if start == -1 or end == -1 or end < start:
+        return None
+    return start, end
+
+
+def refresh(text):
+    '''Return the text with the marker block rebuilt from its headings.'''
+    bounds = find_markers(text)
+    if bounds is None:
+        raise ValueError('marker comments not found')
+    start, end = bounds
+    body = render_toc(parse_headings(text))
+    head = text[: start + len(START_MARKER)]
+    tail = text[end:]
+    block = f'\n{body}\n' if body else '\n'
+    return head + block + tail
