@@ -43,6 +43,16 @@ class TocTest(unittest.TestCase):
         self.assertEqual(toc.anchors(toc.parse_headings(text)), ['same', 'same-1'])
 
 
+class FenceTest(unittest.TestCase):
+    def test_headings_inside_fences_are_skipped(self):
+        text = '# Top\n\n```markdown\n## Not a heading\n```\n\n## Real\n'
+        self.assertEqual([h.text for h in toc.parse_headings(text)], ['Top', 'Real'])
+
+    def test_unclosed_fence_hides_the_rest(self):
+        text = '# Top\n\n~~~\n## Hidden\n'
+        self.assertEqual([h.text for h in toc.parse_headings(text)], ['Top'])
+
+
 class StoreTest(unittest.TestCase):
     def test_record_and_read_back(self):
         with tempfile.TemporaryDirectory() as tmp:
